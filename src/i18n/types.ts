@@ -118,6 +118,8 @@ export interface DiccionarioProjects {
   // Encabezados de los grupos de proyectos de clientes.
   grupoSistemas: string;
   grupoSitios: string;
+  // Sustantivo del conteo accesible de cada grupo: "(3 proyectos)".
+  proyectosContados: string;
   // Prefijo de la antigüedad del último push: "Código actualizado hace 2 meses".
   actualizado: string;
   // Bloque plegable con los proyectos propios.

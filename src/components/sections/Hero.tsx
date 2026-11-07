@@ -63,9 +63,10 @@ export default function Hero() {
               la portada es la primera hoja del expediente. */}
           <div className="mt-6">
             <p className="font-semibold text-white">{personalInfo.name}</p>
-            <dl className="mx-auto mt-3 grid max-w-xl grid-cols-3 divide-x divide-gray-800 border-y border-gray-800 text-left lg:mx-0">
+            {/* Centrada en celular como el resto del hero; alineada a la izquierda desde lg */}
+            <dl className="mx-auto mt-3 grid max-w-xl grid-cols-3 divide-x divide-gray-800 border-y border-gray-800 text-center lg:mx-0 lg:text-left">
               {t.hero.prueba.map(({ campo, valor }) => (
-                <div key={campo} className="px-3 py-2 first:pl-0">
+                <div key={campo} className="px-3 py-2 lg:first:pl-0">
                   <dt className="text-xs text-gray-400">{campo}</dt>
                   <dd className="text-sm font-medium text-white">{valor}</dd>
                 </div>

@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 
 const CLASES_INPUT =
-  'w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-colors';
+  'w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-300 transition-colors';
 
 function clasesCampo(error: FieldError | undefined): string {
   return `${CLASES_INPUT} ${error ? 'border-red-500 dark:border-red-400' : 'border-gray-300 dark:border-gray-600'}`;
@@ -321,7 +321,9 @@ export default function Contact() {
               </p>
             </motion.div>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="flex flex-1 flex-col gap-6" noValidate>
+            {/* method="post": si el JavaScript no carga, el envío nativo no deja los
+                datos del visitante en la URL (un GET los pondría en la barra y el historial). */}
+            <form method="post" onSubmit={handleSubmit(onSubmit)} className="flex flex-1 flex-col gap-6" noValidate>
               {/* Name */}
               <motion.div variants={itemVariants}>
                 <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">

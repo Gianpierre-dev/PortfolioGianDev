@@ -124,9 +124,10 @@ export default function Projects({ metricasGithub }: ProjectsProps) {
                 {/* h3, al mismo nivel que los grupos de clientes: las filas de adentro son h4 */}
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                   {t.projects.otrosTitulo}
-                  <span className="ml-2 font-mono text-sm font-normal text-gray-500 dark:text-gray-400">
+                  <span className="ml-2 font-mono text-sm font-normal text-gray-500 dark:text-gray-400" aria-hidden="true">
                     {propios.length}
                   </span>
+                  <span className="sr-only"> ({propios.length} {t.projects.proyectosContados})</span>
                 </h3>
                 <span className="block text-sm text-gray-600 dark:text-gray-400">
                   {t.projects.otrosDescripcion}
@@ -186,7 +187,9 @@ function GrupoProyectos({ titulo, proyectos: lista, idioma, ahora, t }: {
     <div className="mt-10 first:mt-0">
       <h3 className="border-b border-gray-300 pb-2 text-lg font-semibold text-gray-900 dark:border-gray-700 dark:text-white">
         {titulo}
-        <span className="ml-2 font-mono text-sm font-normal text-gray-500 dark:text-gray-400">{lista.length}</span>
+        {/* El número se ve solo; el lector de pantalla oye "(3 proyectos)", no "Sistemas de gestión3" */}
+        <span className="ml-2 font-mono text-sm font-normal text-gray-500 dark:text-gray-400" aria-hidden="true">{lista.length}</span>
+        <span className="sr-only"> ({lista.length} {t.projects.proyectosContados})</span>
       </h3>
       <motion.ul
         ref={listaRef}

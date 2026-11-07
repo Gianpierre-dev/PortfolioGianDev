@@ -41,7 +41,7 @@ export const en: Diccionario = {
     areas:
       'Payroll and HR, SUNAT processes, systems for accounting firms, online stores and websites with their own admin panel.',
     prueba: [
-      { campo: 'In production', valor: 'SIGEMYPE and the HR system' },
+      { campo: 'In production', valor: 'Accounting and multi-company HR' },
       { campo: 'Projects', valor: '25+ completed' },
       { campo: 'Working with', valor: 'Me, directly' },
     ],
@@ -131,6 +131,7 @@ export const en: Diccionario = {
     volverServicios: 'Back to Services',
     grupoSistemas: 'Management systems',
     grupoSitios: 'Websites and online stores',
+    proyectosContados: 'projects',
     actualizado: 'Code updated',
     otrosTitulo: 'Personal projects',
     otrosDescripcion: 'Products and tools I build on my own, with public source code.',
@@ -282,7 +283,7 @@ export const en: Diccionario = {
       ],
     },
     '2': {
-      title: 'SIGEMYPE',
+      title: 'SIGEMYPE — accounting firm management',
       description:
         'Organizes an accounting firm’s work: SUNAT tax due-date schedules, alerts before every deadline, the team’s daily work log and automated RUC, DNI and exchange-rate lookups.',
       technicalNote: 'Imports data from Excel and has more than 120 automated tests.',

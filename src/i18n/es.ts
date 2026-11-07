@@ -42,7 +42,8 @@ export const es: Diccionario = {
     areas:
       'Planillas y RRHH, procesos SUNAT, sistemas para estudios contables, tiendas online y sitios con panel de administración propio.',
     prueba: [
-      { campo: 'En producción', valor: 'SIGEMYPE y RRHH Multiempresa' },
+      // Sin nombres propios: SIGEMYPE es la empresa cliente y en la portada no dice nada.
+      { campo: 'En producción', valor: 'Gestión contable y RRHH multiempresa' },
       { campo: 'Proyectos', valor: '25+ completados' },
       { campo: 'Trato', valor: 'Directo conmigo' },
     ],
@@ -130,6 +131,7 @@ export const es: Diccionario = {
     volverServicios: 'Volver a Servicios',
     grupoSistemas: 'Sistemas de gestión',
     grupoSitios: 'Sitios web y tiendas',
+    proyectosContados: 'proyectos',
     actualizado: 'Código actualizado',
     otrosTitulo: 'Proyectos propios',
     otrosDescripcion: 'Productos y herramientas que desarrollo por mi cuenta, con código público.',
@@ -281,7 +283,8 @@ export const es: Diccionario = {
       ],
     },
     '2': {
-      title: 'SIGEMYPE',
+      // Empresa cliente y qué se hizo, como en los sitios públicos.
+      title: 'SIGEMYPE — gestión del estudio contable',
       description:
         'Organiza el trabajo de un estudio contable: cronogramas de vencimientos SUNAT, alertas antes de cada fecha límite, parte diario del equipo y consultas automáticas de RUC, DNI y tipo de cambio.',
       technicalNote: 'Importa datos desde Excel y tiene más de 120 pruebas automatizadas.',
