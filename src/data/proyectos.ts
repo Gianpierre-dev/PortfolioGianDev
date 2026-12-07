@@ -43,7 +43,7 @@ export const proyectos: ProyectoBase[] = [
     id: 2,
     ambito: 'cliente',
     status: 'live',
-    tech: ['NestJS', 'Prisma', 'PostgreSQL', 'Next.js', 'Turborepo', 'Redis'],
+    tech: ['NestJS', 'Prisma', 'PostgreSQL', 'Next.js', 'Turborepo'],
     repoName: '',
     private: true,
     links: { demo: '', code: '' },

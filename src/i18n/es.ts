@@ -274,38 +274,38 @@ export const es: Diccionario = {
     '1': {
       title: 'Sistema de Planillas Multiempresa',
       description:
-        'Calcula la planilla de los 6 regímenes laborales privados del Perú y genera las boletas de pago, para varias empresas a la vez. Pensado para quienes gestionan la planilla de más de una empresa.',
-      technicalNote: 'Más de 370 pruebas automatizadas que se ejecutan antes de cada cambio.',
+        'Calcula la planilla de los 6 regímenes laborales privados del Perú para varias empresas a la vez: descuenta préstamos y adelantos, calcula liquidaciones de cese y emite las boletas en PDF. El cierre de cada mes se carga desde una plantilla Excel prellenada que muestra qué va a cambiar antes de aplicarse.',
+      technicalNote: 'Más de 1000 pruebas automatizadas que se ejecutan antes de cada cambio.',
       ficha: [
         { campo: 'Regímenes', valor: '6 regímenes laborales privados' },
-        { campo: 'Empresas', valor: 'Varias en una instalación' },
-        { campo: 'Emite', valor: 'Boletas de pago' },
-        { campo: 'Pruebas', valor: 'Más de 370 automatizadas' },
+        { campo: 'Emite', valor: 'Boletas y liquidaciones' },
+        { campo: 'Cierre', valor: 'Plantilla Excel prellenada' },
+        { campo: 'Pruebas', valor: 'Más de 1000 automatizadas' },
       ],
     },
     '2': {
       // Empresa cliente y qué se hizo, como en los sitios públicos.
       title: 'SIGEMYPE — gestión del estudio contable',
       description:
-        'Organiza el trabajo de un estudio contable: cronogramas de vencimientos SUNAT, alertas antes de cada fecha límite, parte diario del equipo y consultas automáticas de RUC, DNI y tipo de cambio.',
-      technicalNote: 'Importa datos desde Excel y tiene más de 120 pruebas automatizadas.',
+        'Reemplaza el Excel de vencimientos que se armaba a mano y circulaba por correo: un solo cronograma SUNAT compartido por todo el equipo, con alertas desde 5 días antes de cada fecha límite, parte diario con aprobación y claves SOL guardadas cifradas.',
+      technicalNote: 'Importa y exporta el cronograma en Excel, y cifra las claves SOL con AES-256.',
       ficha: [
         { campo: 'Usuario', valor: 'Estudios contables' },
-        { campo: 'Alertas', valor: 'Vencimientos SUNAT' },
-        { campo: 'Importa', valor: 'Datos desde Excel' },
-        { campo: 'Pruebas', valor: 'Más de 120 automatizadas' },
+        { campo: 'Alertas', valor: 'Desde 5 días antes del vencimiento' },
+        { campo: 'Equipo', valor: 'Parte diario con aprobación' },
+        { campo: 'Claves SOL', valor: 'Guardadas cifradas' },
       ],
     },
     '3': {
       title: 'Sistema de RRHH Multiempresa',
       description:
-        'Centraliza los legajos, contratos y documentos del personal de varias empresas, y genera photochecks y carnets en PDF listos para imprimir.',
-      technicalNote: 'Acceso con usuario y contraseña, y validación de datos en cada formulario.',
+        'Lleva al personal de varias empresas en un solo sistema: legajos, contratos generados desde plantillas, vacaciones y photochecks. El tareo se importa desde Excel y pasa directo a la planilla y a la boleta en PDF, que se envía por correo. Cada noche marca los contratos y carnets SUCAMEC vencidos y actualiza las tasas de AFP.',
+      technicalNote: 'La planilla reproduce la del cliente, comparada columna por columna, y la base se respalda cada noche.',
       ficha: [
         { campo: 'Empresas', valor: 'Varias en una instalación' },
-        { campo: 'Gestiona', valor: 'Legajos, contratos y documentos' },
-        { campo: 'Emite', valor: 'Photochecks y carnets en PDF' },
-        { campo: 'Acceso', valor: 'Usuario y contraseña' },
+        { campo: 'Tareo', valor: 'Importado desde Excel' },
+        { campo: 'Emite', valor: 'Boletas, contratos y photochecks' },
+        { campo: 'Cada noche', valor: 'Vencimientos y tasas AFP' },
       ],
     },
     '4': {

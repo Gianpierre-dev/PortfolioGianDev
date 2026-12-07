@@ -274,37 +274,37 @@ export const en: Diccionario = {
     '1': {
       title: 'Multi-Company Payroll System',
       description:
-        'Calculates payroll for Peru’s 6 private-sector labor regimes and generates payslips, for several companies at once. Built for teams that manage the payroll of more than one company.',
-      technicalNote: 'More than 370 automated tests that run before every change.',
+        'Calculates payroll for Peru’s 6 private-sector labor regimes for several companies at once: deducts loans and advances, calculates severance settlements and issues payslips as PDFs. Each month’s closing is loaded from a pre-filled Excel template that shows what will change before it is applied.',
+      technicalNote: 'More than 1,000 automated tests that run before every change.',
       ficha: [
         { campo: 'Regimes', valor: '6 private labor regimes' },
-        { campo: 'Companies', valor: 'Several in one installation' },
-        { campo: 'Issues', valor: 'Payslips' },
-        { campo: 'Tests', valor: 'More than 370 automated' },
+        { campo: 'Issues', valor: 'Payslips and settlements' },
+        { campo: 'Closing', valor: 'Pre-filled Excel template' },
+        { campo: 'Tests', valor: 'More than 1,000 automated' },
       ],
     },
     '2': {
       title: 'SIGEMYPE — accounting firm management',
       description:
-        'Organizes an accounting firm’s work: SUNAT tax due-date schedules, alerts before every deadline, the team’s daily work log and automated RUC, DNI and exchange-rate lookups.',
-      technicalNote: 'Imports data from Excel and has more than 120 automated tests.',
+        'Replaces the due-date spreadsheet that was built by hand and passed around by email: a single SUNAT schedule shared by the whole team, with alerts starting 5 days before each deadline, a daily work log with approval and SOL passwords stored encrypted.',
+      technicalNote: 'Imports and exports the schedule in Excel, and encrypts SOL passwords with AES-256.',
       ficha: [
         { campo: 'Used by', valor: 'Accounting firms' },
-        { campo: 'Alerts', valor: 'SUNAT deadlines' },
-        { campo: 'Imports', valor: 'Data from Excel' },
-        { campo: 'Tests', valor: 'More than 120 automated' },
+        { campo: 'Alerts', valor: 'From 5 days before the deadline' },
+        { campo: 'Team', valor: 'Daily work log with approval' },
+        { campo: 'SOL passwords', valor: 'Stored encrypted' },
       ],
     },
     '3': {
       title: 'Multi-Company HR System',
       description:
-        'Centralizes staff records, contracts and documents for several companies, and generates print-ready ID badges and cards as PDFs.',
-      technicalNote: 'Username and password access, with data validation on every form.',
+        'Keeps the staff of several companies in one system: personnel files, contracts generated from templates, vacations and ID badges. Attendance is imported from Excel and flows straight into payroll and the PDF payslip, which is sent by email. Every night it flags expired contracts and SUCAMEC licenses and updates pension fund (AFP) rates.',
+      technicalNote: 'Payroll matches the client’s own, checked column by column, and the database is backed up every night.',
       ficha: [
         { campo: 'Companies', valor: 'Several in one installation' },
-        { campo: 'Manages', valor: 'Staff records, contracts and documents' },
-        { campo: 'Issues', valor: 'Badges and ID cards in PDF' },
-        { campo: 'Access', valor: 'Username and password' },
+        { campo: 'Attendance', valor: 'Imported from Excel' },
+        { campo: 'Issues', valor: 'Payslips, contracts and badges' },
+        { campo: 'Every night', valor: 'Expirations and AFP rates' },
       ],
     },
     '4': {
