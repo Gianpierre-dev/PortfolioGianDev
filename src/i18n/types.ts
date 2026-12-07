@@ -111,6 +111,8 @@ export interface DiccionarioProjects {
   privadoBadge: string;
   // Encabezado de la ficha de los sistemas privados.
   fichaTitulo: string;
+  // Bloque plegado con la nota técnica y el stack de cada proyecto.
+  detallesTecnicos: string;
   // Pregunta sobre el botón de WhatsApp que cierra la sección.
   ctaCierre: string;
   // Enlace de regreso que aparece en la fila al llegar desde un servicio.

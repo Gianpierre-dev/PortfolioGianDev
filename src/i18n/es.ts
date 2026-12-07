@@ -127,6 +127,7 @@ export const es: Diccionario = {
     },
     privadoBadge: 'Privado',
     fichaTitulo: 'Ficha del sistema',
+    detallesTecnicos: 'Detalles técnicos',
     ctaCierre: '¿Necesitas un sistema así para tu empresa?',
     volverServicios: 'Volver a Servicios',
     grupoSistemas: 'Sistemas de gestión',

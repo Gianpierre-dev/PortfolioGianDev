@@ -114,7 +114,9 @@ export default function Projects({ metricasGithub }: ProjectsProps) {
 
         {/* Trabajo para clientes, agrupado por tipo */}
         <GrupoProyectos titulo={t.projects.grupoSistemas} proyectos={sistemas} idioma={idioma} ahora={ahora} t={t} />
-        <GrupoProyectos titulo={t.projects.grupoSitios} proyectos={sitios} idioma={idioma} ahora={ahora} t={t} />
+        {/* Los sitios van en filas compactas: la captura y el sitio en vivo ya
+            prueban el trabajo, y la sección ocupa menos pantallas. */}
+        <GrupoProyectos titulo={t.projects.grupoSitios} proyectos={sitios} idioma={idioma} ahora={ahora} t={t} compacto />
 
         {/* Proyectos propios: plegados por defecto */}
         {propios.length > 0 && (
@@ -172,12 +174,13 @@ export default function Projects({ metricasGithub }: ProjectsProps) {
 
 // Un grupo de proyectos con su encabezado. Cada grupo anima su entrada al
 // aparecer en pantalla.
-function GrupoProyectos({ titulo, proyectos: lista, idioma, ahora, t }: {
+function GrupoProyectos({ titulo, proyectos: lista, idioma, ahora, t, compacto = false }: {
   titulo: string;
   proyectos: ProjectWithMetrics[];
   idioma: Idioma;
   ahora: number | null;
   t: Diccionario;
+  compacto?: boolean;
 }) {
   const listaRef = useRef<HTMLUListElement>(null);
   const enVista = useInView(listaRef, { once: true, amount: 0.05 });
@@ -198,11 +201,122 @@ function GrupoProyectos({ titulo, proyectos: lista, idioma, ahora, t }: {
         animate={enVista ? 'visible' : 'hidden'}
         variants={{ visible: { transition: { staggerChildren: 0.06 } } }}
       >
-        {lista.map((project) => (
-          <ProjectRow key={project.id} project={project} idioma={idioma} ahora={ahora} t={t} />
-        ))}
+        {lista.map((project) =>
+          compacto ? (
+            <FilaSitio key={project.id} project={project} t={t} />
+          ) : (
+            <ProjectRow key={project.id} project={project} idioma={idioma} ahora={ahora} t={t} />
+          )
+        )}
       </motion.ul>
     </div>
+  );
+}
+
+// Solo visible si se llegó desde un servicio (data-desde-servicios en la fila):
+// vuelve al punto de partida.
+function EnlaceVolverServicios({ t }: { t: Diccionario }) {
+  return (
+    <a
+      href="#services"
+      onClick={(evento) => {
+        evento.preventDefault();
+        const fila = evento.currentTarget.closest<HTMLElement>('[data-desde-servicios]');
+        if (fila) delete fila.dataset.desdeServicios;
+        // Si la entrada actual es el salto desde Servicios, volver restaura la
+        // posición exacta; si el visitante navegó entre medio, se va a Servicios.
+        const estado = window.history.state as { desdeServicios?: boolean } | null;
+        if (estado?.desdeServicios) {
+          window.history.back();
+        } else {
+          scrollToSection('services');
+        }
+      }}
+      className="mb-2 hidden min-h-11 items-center gap-1.5 text-sm font-semibold text-blue-700 hover:text-blue-800 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-blue-400 dark:hover:text-blue-300 group-data-[desde-servicios=true]:inline-flex"
+    >
+      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+      {t.projects.volverServicios}
+    </a>
+  );
+}
+
+// La nota técnica y el stack quedan plegados: el cliente no los necesita para
+// decidir y el lector técnico que los busca los encuentra. Sin animación.
+function DetallesTecnicos({ tech, nota, t }: { tech: string[]; nota?: string; t: Diccionario }) {
+  if (tech.length === 0 && !nota) return null;
+
+  return (
+    <details className="group/tec text-sm open:basis-full">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md font-medium text-gray-600 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-400 dark:hover:text-white [&::-webkit-details-marker]:hidden">
+        {t.projects.detallesTecnicos}
+        <ChevronDown
+          className="h-4 w-4 transition-transform duration-200 group-open/tec:rotate-180 motion-reduce:transition-none"
+          aria-hidden="true"
+        />
+      </summary>
+      <div className="pb-2">
+        {nota && <p className="leading-relaxed text-gray-600 dark:text-gray-400">{nota}</p>}
+        {tech.length > 0 && (
+          <p className="mt-1 font-mono text-xs leading-relaxed text-gray-500 dark:text-gray-400">{tech.join(' · ')}</p>
+        )}
+      </div>
+    </details>
+  );
+}
+
+// Fila compacta de un sitio público: miniatura desde md, nombre, estado, una
+// frase y el acceso al sitio en vivo.
+function FilaSitio({ project, t }: { project: ProjectWithMetrics; t: Diccionario }) {
+  const textos = t.proyectos[String(project.id)];
+  if (!textos) return null;
+
+  return (
+    <motion.li id={idAnclaProyecto(project.id)} variants={FILA_VARIANTS} className="group scroll-mt-24">
+      <div
+        className={`-mx-4 grid grid-cols-1 gap-x-6 gap-y-1 rounded-xl px-4 py-4 transition-colors duration-700 group-data-[destacado=true]:bg-blue-50 dark:group-data-[destacado=true]:bg-blue-500/10 md:items-start ${
+          project.imagen ? 'md:grid-cols-[10rem_minmax(0,1fr)]' : ''
+        }`}
+      >
+        {project.imagen && (
+          // En celular no hay miniatura: el enlace al sitio en vivo ya es la prueba.
+          <div className="hidden aspect-[16/10] overflow-hidden rounded-md border border-gray-200 dark:border-gray-800 md:block">
+            <Image
+              src={project.imagen}
+              alt={`${t.projects.capturaAlt} ${textos.title}`}
+              width={320}
+              height={200}
+              sizes="160px"
+              className="h-full w-full object-cover object-top"
+            />
+          </div>
+        )}
+        <div className="min-w-0">
+          <EnlaceVolverServicios t={t} />
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h4 className="text-lg font-bold text-gray-900 dark:text-white">{textos.title}</h4>
+            <StatusBadge status={project.status} t={t} />
+          </div>
+          <p className="mt-1 max-w-prose text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+            {textos.description}
+          </p>
+          <div className="flex flex-wrap items-center gap-x-5">
+            {project.links.demo && (
+              <a
+                href={project.links.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${t.projects.verDemo}: ${textos.title} (${t.a11y.nuevaPestana})`}
+                className={`${CLASES_ENLACE} rounded-md text-blue-600 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-blue-400 dark:hover:text-blue-300`}
+              >
+                <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                {t.projects.verDemo}
+              </a>
+            )}
+            <DetallesTecnicos tech={project.tech} nota={textos.technicalNote} t={t} />
+          </div>
+        </div>
+      </div>
+    </motion.li>
   );
 }
 
@@ -255,27 +369,7 @@ function ProjectRow({ project, idioma, ahora, t }: {
       <div className="-mx-4 grid grid-cols-1 gap-x-8 gap-y-3 rounded-xl px-4 py-5 transition-colors duration-700 group-data-[destacado=true]:bg-blue-50 dark:group-data-[destacado=true]:bg-blue-500/10 md:grid-cols-[minmax(0,1fr)_16rem] md:grid-rows-[auto_1fr] md:gap-y-4 md:py-7">
         {/* Cabecera */}
         <div className="min-w-0 md:col-start-1 md:row-start-1">
-          {/* Solo visible si se llegó desde un servicio: vuelve al punto de partida */}
-          <a
-            href="#services"
-            onClick={(evento) => {
-              evento.preventDefault();
-              const fila = evento.currentTarget.closest<HTMLElement>('[data-desde-servicios]');
-              if (fila) delete fila.dataset.desdeServicios;
-              // Si la entrada actual es el salto desde Servicios, volver restaura la
-              // posición exacta; si el visitante navegó entre medio, se va a Servicios.
-              const estado = window.history.state as { desdeServicios?: boolean } | null;
-              if (estado?.desdeServicios) {
-                window.history.back();
-              } else {
-                scrollToSection('services');
-              }
-            }}
-            className="mb-2 hidden min-h-11 items-center gap-1.5 text-sm font-semibold text-blue-700 hover:text-blue-800 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-blue-400 dark:hover:text-blue-300 group-data-[desde-servicios=true]:inline-flex"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {t.projects.volverServicios}
-          </a>
+          <EnlaceVolverServicios t={t} />
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h4 className="text-xl font-bold text-gray-900 dark:text-white">
               {textos.title}
@@ -292,14 +386,6 @@ function ProjectRow({ project, idioma, ahora, t }: {
           <p className="mt-2.5 max-w-prose text-sm leading-relaxed text-gray-600 dark:text-gray-300">
             {textos.description}
           </p>
-
-          {/* En los sistemas privados el dato técnico ya figura en la ficha. En
-              celular se omite: la captura y el sitio en vivo ya prueban el trabajo. */}
-          {!textos.ficha && (
-            <p className="mt-2 hidden text-sm leading-relaxed text-gray-500 dark:text-gray-400 md:block">
-              {textos.technicalNote}
-            </p>
-          )}
         </div>
 
         {/* Columna lateral: captura del sitio o, en los sistemas privados, su
@@ -391,12 +477,10 @@ function ProjectRow({ project, idioma, ahora, t }: {
           )}
         </div>
 
-        {/* Detalle: stack y, en los sistemas privados, la consulta. La acción va
-            bajo la lectura para que la columna izquierda no termine antes que la ficha. */}
-        <div className="min-w-0 md:col-start-1 md:row-start-2">
-          <p className="font-mono text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-            {project.tech.join(' · ')}
-          </p>
+        {/* Detalle: en los sistemas privados la consulta y, plegados, la nota
+            técnica y el stack. En los sistemas privados el dato técnico ya figura
+            en la ficha, así que solo se pliega el stack. */}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-5 md:col-start-1 md:row-start-2 md:self-start">
           {project.private && (
             <a
               href={urlWhatsapp(`${t.whatsapp.mensajeProyecto} ${textos.title}.`)}
@@ -404,12 +488,13 @@ function ProjectRow({ project, idioma, ahora, t }: {
               rel="noopener noreferrer"
               aria-label={`${t.projects.consultar}: ${textos.title} (${t.a11y.nuevaPestana})`}
               // Enlace con ícono, no botón: el acceso sigue ahí sin sumar otro bloque verde a la página.
-              className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-green-700 transition-colors duration-200 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-green-700 transition-colors duration-200 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
             >
               <IconoWhatsapp className="w-4 h-4" />
               {t.projects.consultar}
             </a>
           )}
+          <DetallesTecnicos tech={project.tech} nota={textos.ficha ? undefined : textos.technicalNote} t={t} />
         </div>
       </div>
     </motion.li>
