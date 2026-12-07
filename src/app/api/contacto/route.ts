@@ -204,7 +204,11 @@ export async function POST(req: NextRequest) {
 
   const ip = ipDelCliente(req);
   const ahora = Date.now();
-  if (!reservarCupo(ip, ahora)) return respuesta(429, 'limite');
+  if (!reservarCupo(ip, ahora)) {
+    const limite = respuesta(429, 'limite');
+    limite.headers.set('Retry-After', String(VENTANA_MS / 1000));
+    return limite;
+  }
 
   const html = `
     <p><strong>Nombre:</strong> ${escaparHtml(datos.nombre)}</p>

@@ -2,6 +2,7 @@ import type { MetricasRepo } from '@/data/proyectos';
 
 const GITHUB_API_URL = 'https://api.github.com';
 const USERNAME = 'Gianpierre-dev';
+const TIMEOUT_GITHUB_MS = 5_000;
 
 interface GitHubApiRepo {
   name: string;
@@ -30,6 +31,9 @@ async function getGitHubRepos(): Promise<GitHubApiRepo[]> {
       `${GITHUB_API_URL}/users/${USERNAME}/repos?sort=pushed&direction=desc&per_page=100`,
       {
         headers: construirHeaders(),
+        // Si GitHub no responde, la página se genera sin métricas en lugar de
+        // quedar colgada esperando.
+        signal: AbortSignal.timeout(TIMEOUT_GITHUB_MS),
         next: { revalidate: 3600 }, // Revalidar cada hora
       }
     );

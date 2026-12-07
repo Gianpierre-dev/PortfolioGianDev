@@ -12,10 +12,12 @@ Portfolio personal de Gianpierre Terrazas — sitio one-page construido con Next
 npm run dev     # Desarrollo con Turbopack (http://localhost:3000)
 npm run build   # Build de producción (output: standalone)
 npm start       # Servir build de producción
-npm run lint    # ESLint (eslint-config-next)
+npm run lint      # ESLint (eslint-config-next)
+npm run typecheck # tsc --noEmit
+npm test          # Vitest (src/**/*.test.ts)
 ```
 
-No hay tests configurados en este proyecto.
+Las pruebas cubren la ruta `/api/contacto` (validación, límites, campo trampa, errores de Resend) y las utilidades de `src/lib/utils.ts`. El workflow `.github/workflows/ci.yml` corre lint, tipos y pruebas en cada push a main y en cada PR.
 
 Nota: aunque las convenciones globales de `C:\dev\CLAUDE.md` indican pnpm, este proyecto usa npm (no hay pnpm-lock.yaml; el README documenta npm).
 
@@ -26,7 +28,7 @@ Es una single page: `src/app/page.tsx` (server component) compone todas las secc
 - `src/app/page.tsx` — obtiene las métricas de GitHub en el servidor y las pasa como props a Projects.
 - `src/components/sections/` — secciones de la página (Hero, About, Services, Projects, Skills, Contact). Son client components con animaciones de Framer Motion.
 - `src/components/` — Navbar, Footer, SkipLink, ThemeProvider y SmoothScroll (Lenis + `MotionConfig reducedMotion="user"`).
-- `src/components/ui/` — primitivas reutilizables (Button, RippleButton, etc.).
+- `src/components/ui/` — primitivas reutilizables (Button, IconoWhatsapp, etc.). La navegación interna son enlaces `<a href="#seccion">` que usan `esClicDeNavegacionPropia` + `scrollToSection`; no botones.
 - `src/i18n/` — diccionarios ES/EN (`es.ts` es la fuente de verdad del shape, `types.ts` la interfaz). Todo texto visible va aquí; el español es neutro con tuteo.
 - `src/data/personal.ts` — datos personales (nombre, título, email, skills, experiencia). Cambios de contenido van aquí, no en los componentes.
 - `src/data/proyectos.ts` — datos técnicos de los proyectos (stack, links, repo, estado). Los textos de cada proyecto viven en el diccionario i18n, keyed por id.
@@ -42,7 +44,8 @@ Es una single page: `src/app/page.tsx` (server component) compone todas las secc
 - Tema claro/oscuro con `next-themes` (`ThemeProvider` en `src/components/`), variante `dark:` por clase (ver `globals.css`); todo estilo nuevo debe incluir variantes `dark:`. El hero es oscuro en ambos temas.
 - Iconos: Lucide React; los íconos decorativos llevan `aria-hidden` y los enlaces solo-ícono un `aria-label` del diccionario (`t.a11y`).
 - Formularios con react-hook-form (ver Contact), con `aria-invalid` y `aria-describedby` en los errores.
-- `next.config.ts` define headers de seguridad (X-Frame-Options, nosniff, Referrer-Policy) y dominios permitidos de imágenes — actualizar ahí si se agregan imágenes remotas nuevas.
+- `next.config.ts` define las cabeceras de seguridad (X-Frame-Options, nosniff, Referrer-Policy, una CSP mínima sin `script-src`, HSTS y Permissions-Policy) y desactiva `X-Powered-By`. Si se agregan imágenes remotas, declarar sus dominios ahí (`images.remotePatterns`).
+- El hero no tiene animación de entrada: sus acciones deben llegar visibles en el HTML del servidor.
 
 ## Variables de entorno
 
