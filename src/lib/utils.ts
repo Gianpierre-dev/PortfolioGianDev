@@ -43,27 +43,13 @@ export const scrollToSection: ScrollToSectionFunction = (sectionId: string): voi
   element.scrollIntoView({ behavior: reducirMovimiento ? 'auto' : 'smooth' });
 };
 
-// Nueva función para descargar archivos
-export function downloadFile(fileUrl: string, fileName?: string) {
-  try {
-    const link = document.createElement('a');
-    link.href = fileUrl;
-    link.download = fileName || fileUrl.split('/').pop() || 'download';
-    link.target = '_blank';
-    
-    // Agregar al DOM temporalmente
-    document.body.appendChild(link);
-    link.click();
-    
-    // Remover del DOM
-    document.body.removeChild(link);
-
-    return true;
-  } catch {
-    // Fallback: abrir en nueva pestaña
-    window.open(fileUrl, '_blank');
-    return false;
-  }
+/**
+ * Indica si un clic en un enlace interno debe resolverse con scroll propio.
+ * Con Ctrl, Cmd, Shift, Alt o un botón distinto del izquierdo se deja actuar
+ * al navegador (abrir en otra pestaña o ventana).
+ */
+export function esClicDeNavegacionPropia(evento: { button: number; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }): boolean {
+  return evento.button === 0 && !evento.metaKey && !evento.ctrlKey && !evento.shiftKey && !evento.altKey;
 }
 
 const CV_POR_IDIOMA: Record<Idioma, string> = {
@@ -71,90 +57,9 @@ const CV_POR_IDIOMA: Record<Idioma, string> = {
   en: '/documents/CV_Gianpierre_Terrazas_EN.pdf',
 };
 
-// Descarga el CV en el idioma activo del sitio
-export function downloadCV(idioma: Idioma) {
-  return downloadFile(CV_POR_IDIOMA[idioma]);
-}
-
 /**
- * Formatea una fecha a texto legible en español
+ * Ruta del CV en el idioma activo del sitio
  */
-export function formatDate(date: string | Date): string {
-  const dateObject = typeof date === 'string' ? new Date(date) : date;
-  
-  return dateObject.toLocaleDateString('es-ES', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  });
+export function rutaCV(idioma: Idioma): string {
+  return CV_POR_IDIOMA[idioma];
 }
-
-/**
- * Formatea un número con separadores de miles
- */
-export function formatNumber(num: number): string {
-  return num.toLocaleString('es-ES');
-}
-
-/**
- * Trunca un texto a una longitud específica
- */
-export function truncateText(text: string, maxLength: number): string {
-  if (text.length <= maxLength) return text;
-  return text.slice(0, maxLength).trim() + '...';
-}
-
-/**
- * Genera un delay aleatorio para animaciones escalonadas
- */
-export function getRandomDelay(min: number = 0, max: number = 0.5): number {
-  return Math.random() * (max - min) + min;
-}
-
-/**
- * Convierte un string a slug para URLs
- */
-export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '') // Elimina acentos
-    .replace(/[^a-z0-9\s-]/g, '') // Elimina caracteres especiales
-    .replace(/\s+/g, '-') // Reemplaza espacios con guiones
-    .trim();
-}
-
-/**
- * Obtiene las iniciales de un nombre completo
- */
-export function getInitials(fullName: string): string {
-  return fullName
-    .split(' ')
-    .map(name => name.charAt(0))
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-}
-
-/**
- * Calcula el tiempo de lectura aproximado de un texto
- */
-export function calculateReadingTime(text: string, wordsPerMinute: number = 200): number {
-  const wordCount = text.trim().split(/\s+/).length;
-  return Math.ceil(wordCount / wordsPerMinute);
-}
-
-/**
- * Debounce para limitar la frecuencia de ejecución de funciones
- */
-export function debounce<T extends (...args: never[]) => unknown>(
-  func: T,
-  wait: number
-): (...args: Parameters<T>) => void {
-  let timeout: NodeJS.Timeout;
-
-  return (...args: Parameters<T>) => {
-    clearTimeout(timeout);
-    timeout = setTimeout(() => func(...args), wait);
-  };
-} 

@@ -321,8 +321,10 @@ export default function Contact() {
               </p>
             </motion.div>
 
-            {/* method="post": si el JavaScript no carga, el envío nativo no deja los
-                datos del visitante en la URL (un GET los pondría en la barra y el historial). */}
+            {/* El envío necesita JavaScript (se hace por fetch a /api/contacto). Sin
+                él, el formulario no envía nada; method="post" solo evita que un envío
+                nativo deje los datos del visitante en la URL y el historial. Sin
+                JavaScript, la alternativa es WhatsApp o el correo de la columna izquierda. */}
             <form method="post" onSubmit={handleSubmit(onSubmit)} className="flex flex-1 flex-col gap-6" noValidate>
               {/* Name */}
               <motion.div variants={itemVariants}>

@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { experiences } from '@/data/personal';
 import { Building, Download, ChevronDown } from 'lucide-react';
 import { useIdioma } from '@/i18n/LanguageProvider';
-import { downloadCV } from '@/lib/utils';
+import { rutaCV } from '@/lib/utils';
 
 // Cargos visibles en celular antes de "Ver toda la experiencia".
 const EXPERIENCIAS_VISIBLES_MOVIL = 3;
@@ -93,14 +93,14 @@ export default function About() {
               ))}
             </dl>
             {/* El CV vive aquí y no en la portada: es para quien evalúa la trayectoria */}
-            <button
-              type="button"
-              onClick={() => downloadCV(idioma)}
+            <a
+              href={rutaCV(idioma)}
+              download
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-4 text-sm font-semibold text-gray-700 dark:text-gray-200 transition-colors duration-200 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               {t.hero.ctaCV}
-            </button>
+            </a>
           </div>
         </motion.div>
 

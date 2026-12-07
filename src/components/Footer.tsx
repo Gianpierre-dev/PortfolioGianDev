@@ -4,7 +4,7 @@ import { Github, Linkedin, Mail, MapPin } from 'lucide-react';
 import { personalInfo, socialLinks } from '@/data/personal';
 import { etiquetaSocial } from '@/lib/a11y';
 import { urlWhatsapp } from '@/lib/email';
-import { scrollToSection } from '@/lib/utils';
+import { esClicDeNavegacionPropia, scrollToSection } from '@/lib/utils';
 import IconoWhatsapp from '@/components/ui/IconoWhatsapp';
 import { useIdioma } from '@/i18n/LanguageProvider';
 
@@ -70,7 +70,7 @@ export default function Footer() {
                     href={enlace.href}
                     // Mismo desplazamiento que la navbar: suave y registrado en el historial.
                     onClick={(evento) => {
-                      if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.button !== 0) return;
+                      if (!esClicDeNavegacionPropia(evento)) return;
                       evento.preventDefault();
                       scrollToSection(enlace.href.slice(1));
                     }}

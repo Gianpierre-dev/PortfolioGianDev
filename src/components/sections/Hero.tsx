@@ -1,13 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
-import RippleButton from '@/components/ui/RippleButton';
 import IconoWhatsapp from '@/components/ui/IconoWhatsapp';
 import { urlWhatsapp } from '@/lib/email';
 import { personalInfo } from '@/data/personal';
-import { scrollToSection } from '@/lib/utils';
+import { esClicDeNavegacionPropia, scrollToSection } from '@/lib/utils';
 import { ChevronDown } from 'lucide-react';
 import { useIdioma } from '@/i18n/LanguageProvider';
 
@@ -15,12 +13,14 @@ export default function Hero() {
   const { t } = useIdioma();
   const [fotoFallida, setFotoFallida] = useState(false);
 
-  // Solo los botones tienen entrada animada. El título (elemento LCP) y la foto
-  // se pintan desde el primer frame: si arrancaran en opacity 0, el LCP
-  // esperaría a que termine la animación.
-  const entradaBotones = {
-    hidden: { opacity: 0, y: 24 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.2, ease: 'easeOut' as const } },
+  // El hero no tiene animación de entrada: el título (elemento LCP) y las
+  // acciones llegan visibles en el HTML del servidor, sin esperar a que se
+  // hidrate el JavaScript (en una red lenta, la acción principal no puede
+  // depender de él).
+  const irAProyectos = (evento: MouseEvent<HTMLAnchorElement>) => {
+    if (!esClicDeNavegacionPropia(evento)) return;
+    evento.preventDefault();
+    scrollToSection('projects');
   };
 
   return (
@@ -75,12 +75,7 @@ export default function Hero() {
           </div>
 
           {/* Dos acciones: escribir por WhatsApp o ver la prueba */}
-          <motion.div
-            variants={entradaBotones}
-            initial="hidden"
-            animate="visible"
-            className="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-center lg:justify-start"
-          >
+          <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-center lg:justify-start">
             <a
               href={urlWhatsapp(t.whatsapp.mensajeGeneral)}
               target="_blank"
@@ -91,16 +86,16 @@ export default function Hero() {
               <IconoWhatsapp className="w-5 h-5" />
               <span>{t.whatsapp.cta}</span>
             </a>
-            <RippleButton
-              variant="outlineOnDark"
-              size="lg"
-              onClick={() => scrollToSection('projects')}
-              className="min-w-[220px]"
+            {/* Enlace real: se puede abrir en otra pestaña y funciona sin JavaScript */}
+            <a
+              href="#projects"
+              onClick={irAProyectos}
+              className="inline-flex min-w-[220px] items-center justify-center gap-2 rounded-xl border-2 border-blue-400 px-8 py-4 text-lg font-medium text-blue-300 shadow-lg shadow-blue-500/10 transition-colors duration-200 hover:border-blue-300 hover:bg-blue-500/10 hover:text-blue-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
             >
               <span>{t.hero.ctaProyectos}</span>
               <ChevronDown className="w-5 h-5" aria-hidden="true" />
-            </RippleButton>
-          </motion.div>
+            </a>
+          </div>
           {/* Compromisos confirmados, justo debajo de la acción principal */}
           <p className="mt-4 text-sm text-gray-400">{t.whatsapp.garantia}</p>
         </div>

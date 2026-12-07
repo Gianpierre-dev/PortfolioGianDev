@@ -2,7 +2,7 @@
 
 import { useState, useEffect, type MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { scrollToSection } from '@/lib/utils';
+import { esClicDeNavegacionPropia, scrollToSection } from '@/lib/utils';
 import { useScrollProgress } from '@/hooks/useScrollProgress';
 import { useTheme } from 'next-themes';
 import { Menu, X, Sun, Moon } from 'lucide-react';
@@ -64,7 +64,7 @@ export default function Navbar() {
   // y copiar. El clic normal se intercepta para el desplazamiento suave, que
   // además registra la sección en el historial (el botón "volver" funciona).
   const handleNavClick = (href: string, evento?: MouseEvent<HTMLAnchorElement>): void => {
-    if (evento && (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.button !== 0)) return;
+    if (evento && !esClicDeNavegacionPropia(evento)) return;
     evento?.preventDefault();
     scrollToSection(href);
     setIsOpen(false);
