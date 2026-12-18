@@ -136,6 +136,7 @@ export const es: Diccionario = {
     actualizado: 'Código actualizado',
     otrosTitulo: 'Proyectos propios',
     otrosDescripcion: 'Productos y herramientas que desarrollo por mi cuenta, con código público.',
+    repoPropio: 'Proyecto propio, código público',
     consultar: 'Consultar',
     verDemo: 'Ver sitio',
     codigo: 'Código',
@@ -308,24 +309,6 @@ export const es: Diccionario = {
         { campo: 'Cada noche', valor: 'Vencimientos y tasas AFP' },
       ],
     },
-    '4': {
-      title: 'Automatización SUNAT',
-      description:
-        'Descarga de forma masiva los comprobantes electrónicos (facturas, boletas y guías de remisión) del portal SUNAT y los clasifica automáticamente, sin trabajo manual.',
-      technicalNote: 'Scraping con Playwright, lectura de XML UBL 2.1 e interfaz de escritorio con PySide6.',
-    },
-    '5': {
-      title: 'TeachGenius',
-      description:
-        'Plataforma educativa: los docentes crean sopas de letras sobre figuras literarias y los alumnos las resuelven desde cualquier dispositivo, contra el tiempo.',
-      technicalNote: 'Backend NestJS con Prisma y frontend Astro + React.',
-    },
-    '6': {
-      title: 'Tonin',
-      description:
-        'Producto propio: frases motivacionales según tu estado de ánimo, con música ambiental, experiencia tipo swipe y panel de administración.',
-      technicalNote: 'Frontend React con Zustand; API en Java 21 + Spring Boot con JWT y almacenamiento en Wasabi S3.',
-    },
     '9': {
       title: 'Valentino Benites — tienda online',
       description:
@@ -349,6 +332,28 @@ export const es: Diccionario = {
       description:
         'Sitio comercial de un sistema de facturación electrónica para mypes: presenta beneficios, soluciones y planes, y lleva a los visitantes a solicitar una demo.',
       technicalNote: 'Interfaces con AlpineJS y Tailwind CSS, y posicionamiento SEO.',
+    },
+  },
+  // Proyectos propios: los publica el topic "portfolio" en GitHub. Estas
+  // entradas solo traducen o mejoran el título y la descripción del repo.
+  repos: {
+    'Sistema-de-automatizaciones-Sunat-': {
+      title: 'Automatización SUNAT',
+      description:
+        'Descarga de forma masiva los comprobantes electrónicos (facturas, boletas y guías de remisión) del portal SUNAT y los clasifica automáticamente, sin trabajo manual.',
+      technicalNote: 'Scraping con Playwright, lectura de XML UBL 2.1 e interfaz de escritorio con PySide6.',
+    },
+    TeachGenius_Frontend: {
+      title: 'TeachGenius',
+      description:
+        'Plataforma educativa: los docentes crean sopas de letras sobre figuras literarias y los alumnos las resuelven desde cualquier dispositivo, contra el tiempo.',
+      technicalNote: 'Backend NestJS con Prisma y frontend Astro + React.',
+    },
+    'Tonin-Web': {
+      title: 'Tonin',
+      description:
+        'Producto propio: frases motivacionales según tu estado de ánimo, con música ambiental, experiencia tipo swipe y panel de administración.',
+      technicalNote: 'Frontend React con Zustand; API en Java 21 + Spring Boot con JWT y almacenamiento en Wasabi S3.',
     },
   },
 };

@@ -227,7 +227,7 @@ Registro de dos columnas: ficha (título, insignias, estado, descripción de neg
 - **Don't** volver a la grilla decorativa de fondo en el hero.
 - **Don't** usar animaciones decorativas en bucle (como el punto pulsante que tenía el footer).
 - **Don't** dejar enlaces con menos de 44 px de alto, incluidos los del footer.
-- **Don't** enlazar el repositorio de un proyecto de cliente: solo el sitio en vivo. El código público queda para los proyectos propios.
+- **Don't** enlazar el repositorio de un proyecto de cliente: solo el sitio en vivo. El código público queda para los proyectos propios, que se sincronizan desde GitHub (repos con el topic `portfolio`) en filas compactas con el ancla `repo-{nombre}`.
 - **Don't** repetir la línea de garantías fuera de la portada y de Contacto.
 - **Don't** navegar dentro de la página sin dejar rastro: todo salto interno usa `scrollToSection`, que registra la sección en el historial (el gesto "volver" regresa al punto anterior) y la navegación usa enlaces `#seccion`.
 - **Don't** volver a la burbuja flotante de WhatsApp: el acceso fijo vive en el navbar.

@@ -1,11 +1,22 @@
-import type { MetricasRepo } from '@/data/proyectos';
-
 const GITHUB_API_URL = 'https://api.github.com';
 const USERNAME = 'Gianpierre-dev';
 const TIMEOUT_GITHUB_MS = 5_000;
+// Una hora: un cambio en GitHub se ve en el sitio como máximo una hora después,
+// sin redesplegar.
+const REVALIDAR_SEGUNDOS = 3600;
+
+// Solo los repositorios con este topic aparecen en el portfolio. Es una lista
+// de inclusión: el perfil tiene repos de práctica, personales y de clientes que
+// no deben publicarse, así que nada aparece sin marcarlo a propósito.
+export const TOPIC_PORTFOLIO = 'portfolio';
 
 interface GitHubApiRepo {
   name: string;
+  description: string | null;
+  html_url: string;
+  homepage: string | null;
+  topics?: string[];
+  language: string | null;
   stargazers_count: number;
   forks_count: number;
   // Último push de código. updated_at también cambia con stars o ediciones de
@@ -13,6 +24,21 @@ interface GitHubApiRepo {
   pushed_at: string;
   private: boolean;
   fork: boolean;
+  archived: boolean;
+}
+
+// Repositorio publicado en la sección de proyectos propios.
+export interface RepoPortfolio {
+  nombre: string;
+  titulo: string;
+  descripcion: string | null;
+  urlCodigo: string;
+  urlSitio: string | null;
+  temas: string[];
+  lenguaje: string | null;
+  estrellas: number;
+  forks: number;
+  ultimoPush: string;
 }
 
 // Sin token, la API permite 60 req/h por IP (compartida en Railway). Con
@@ -20,53 +46,64 @@ interface GitHubApiRepo {
 function construirHeaders(): HeadersInit {
   const token = process.env.GITHUB_TOKEN;
   return {
-    Accept: 'application/vnd.github.v3+json',
+    Accept: 'application/vnd.github+json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 }
 
-async function getGitHubRepos(): Promise<GitHubApiRepo[]> {
+// "TeachGenius_Frontend" → "TeachGenius Frontend". El diccionario puede
+// reemplazar este título por uno traducido.
+export function humanizarNombreRepo(nombre: string): string {
+  return nombre.replace(/[-_]+/g, ' ').trim();
+}
+
+function textoONull(valor: string | null): string | null {
+  const limpio = valor?.trim();
+  return limpio ? limpio : null;
+}
+
+function aRepoPortfolio(repo: GitHubApiRepo): RepoPortfolio {
+  return {
+    nombre: repo.name,
+    titulo: humanizarNombreRepo(repo.name),
+    descripcion: textoONull(repo.description),
+    urlCodigo: repo.html_url,
+    urlSitio: textoONull(repo.homepage),
+    temas: (repo.topics ?? []).filter((tema) => tema !== TOPIC_PORTFOLIO),
+    lenguaje: repo.language,
+    estrellas: repo.stargazers_count,
+    forks: repo.forks_count,
+    ultimoPush: repo.pushed_at,
+  };
+}
+
+function esPublicable(repo: GitHubApiRepo): boolean {
+  return !repo.private && !repo.fork && !repo.archived && (repo.topics ?? []).includes(TOPIC_PORTFOLIO);
+}
+
+// Repositorios marcados con el topic "portfolio", del push más reciente al más
+// antiguo. Se ejecuta en el servidor: una sola llamada a la API, cacheada una
+// hora, en lugar de una llamada por visitante. Si GitHub falla, la página se
+// genera sin la sección en lugar de romperse.
+export async function getReposPortfolio(): Promise<RepoPortfolio[]> {
   try {
-    const response = await fetch(
-      `${GITHUB_API_URL}/users/${USERNAME}/repos?sort=pushed&direction=desc&per_page=100`,
-      {
-        headers: construirHeaders(),
-        // Si GitHub no responde, la página se genera sin métricas en lugar de
-        // quedar colgada esperando.
-        signal: AbortSignal.timeout(TIMEOUT_GITHUB_MS),
-        next: { revalidate: 3600 }, // Revalidar cada hora
-      }
-    );
+    const response = await fetch(`${GITHUB_API_URL}/users/${USERNAME}/repos?type=owner&per_page=100`, {
+      headers: construirHeaders(),
+      signal: AbortSignal.timeout(TIMEOUT_GITHUB_MS),
+      next: { revalidate: REVALIDAR_SEGUNDOS },
+    });
 
     if (!response.ok) {
       throw new Error(`GitHub respondió ${response.status}`);
     }
 
     const repos: GitHubApiRepo[] = await response.json();
-    return repos.filter((repo) => !repo.private && !repo.fork);
+    return repos
+      .filter(esPublicable)
+      .map(aRepoPortfolio)
+      .sort((a, b) => Date.parse(b.ultimoPush) - Date.parse(a.ultimoPush));
   } catch (error) {
     console.error('Error al obtener los repositorios de GitHub:', error);
     return [];
   }
-}
-
-// Métricas (stars, forks, último push) de los repos indicados, keyed por nombre.
-// Se ejecuta en el servidor: una sola llamada a la API (cacheada 1 h) en lugar
-// de una llamada por repo desde cada navegador.
-export async function getRepoMetrics(repoNames: string[]): Promise<Record<string, MetricasRepo>> {
-  const buscados = new Set(repoNames.filter(Boolean));
-  if (buscados.size === 0) return {};
-
-  const repos = await getGitHubRepos();
-
-  return repos.reduce<Record<string, MetricasRepo>>((acc, repo) => {
-    if (buscados.has(repo.name)) {
-      acc[repo.name] = {
-        stars: repo.stargazers_count,
-        forks: repo.forks_count,
-        lastUpdate: repo.pushed_at,
-      };
-    }
-    return acc;
-  }, {});
 }

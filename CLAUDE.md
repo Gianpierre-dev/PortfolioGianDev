@@ -17,7 +17,7 @@ npm run typecheck # tsc --noEmit
 npm test          # Vitest (src/**/*.test.ts)
 ```
 
-Las pruebas cubren la ruta `/api/contacto` (validación, límites, campo trampa, errores de Resend) y las utilidades de `src/lib/utils.ts`. El workflow `.github/workflows/ci.yml` corre lint, tipos y pruebas en cada push a main y en cada PR.
+Las pruebas cubren la ruta `/api/contacto` (validación, límites, campo trampa, errores de Resend), la sincronización con GitHub (`src/lib/github.ts`) y las utilidades de `src/lib/utils.ts`. El workflow `.github/workflows/ci.yml` corre lint, tipos y pruebas en cada push a main y en cada PR.
 
 Nota: aunque las convenciones globales de `C:\dev\CLAUDE.md` indican pnpm, este proyecto usa npm (no hay pnpm-lock.yaml; el README documenta npm).
 
@@ -25,14 +25,14 @@ Nota: aunque las convenciones globales de `C:\dev\CLAUDE.md` indican pnpm, este 
 
 Es una single page: `src/app/page.tsx` (server component) compone todas las secciones en orden (SkipLink → Navbar → Hero → About → Services → Projects → Skills → Contact → Footer). No hay rutas adicionales de UI.
 
-- `src/app/page.tsx` — obtiene las métricas de GitHub en el servidor y las pasa como props a Projects.
+- `src/app/page.tsx` — obtiene en el servidor los repos sincronizados desde GitHub y los pasa como props a Services y Projects.
 - `src/components/sections/` — secciones de la página (Hero, About, Services, Projects, Skills, Contact). Son client components con animaciones de Framer Motion.
 - `src/components/` — Navbar, Footer, SkipLink, ThemeProvider y SmoothScroll (Lenis + `MotionConfig reducedMotion="user"`).
 - `src/components/ui/` — primitivas reutilizables (Button, IconoWhatsapp, etc.). La navegación interna son enlaces `<a href="#seccion">` que usan `esClicDeNavegacionPropia` + `scrollToSection`; no botones.
 - `src/i18n/` — diccionarios ES/EN (`es.ts` es la fuente de verdad del shape, `types.ts` la interfaz). Todo texto visible va aquí; el español es neutro con tuteo.
 - `src/data/personal.ts` — datos personales (nombre, título, email, skills, experiencia). Cambios de contenido van aquí, no en los componentes.
-- `src/data/proyectos.ts` — datos técnicos de los proyectos (stack, links, repo, estado). Los textos de cada proyecto viven en el diccionario i18n, keyed por id.
-- `src/lib/github.ts` — integración con la API pública de GitHub (username hardcodeado `Gianpierre-dev`). Usa `next: { revalidate: 3600 }`; solo se llama desde el servidor.
+- `src/data/proyectos.ts` — trabajo para clientes, curado a mano (stack, sitio, captura, estado). Nunca enlaza repositorios. Los textos viven en el diccionario i18n (`proyectos`), keyed por id.
+- `src/lib/github.ts` — sincroniza los proyectos propios desde GitHub (username `Gianpierre-dev`): publica solo los repos públicos, no forks ni archivados, con el topic `portfolio`. Título, descripción, sitio (`homepage`), temas, estrellas y último push salen del repo; el diccionario (`repos`, keyed por nombre exacto del repo) puede traducir el título, la descripción y la nota técnica. Usa `next: { revalidate: 3600 }`: un cambio en GitHub se ve en el sitio en menos de una hora, sin redesplegar. Solo se llama desde el servidor.
 - `src/lib/email.ts` — `urlWhatsapp(mensaje)` arma los enlaces `wa.me` con mensaje pre-escrito (navbar, hero, servicios, proyectos privados, contacto) y `enviarFormularioContacto` envía el formulario a `/api/contacto`.
 - `src/app/api/contacto/route.ts` — envía el formulario por correo con la API REST de Resend (sin SDK). Valida en servidor, tiene campo trampa (`sitioWeb`) y límite de 3 envíos por IP cada 10 min en memoria. Sin `RESEND_API_KEY` responde 503 y el formulario ofrece WhatsApp.
 - `src/lib/site.ts` — URL canónica (`SITE_URL`) y textos SEO. Fuente única para metadataBase, sitemap, robots y JSON-LD.

@@ -124,9 +124,11 @@ export interface DiccionarioProjects {
   proyectosContados: string;
   // Prefijo de la antigüedad del último push: "Código actualizado hace 2 meses".
   actualizado: string;
-  // Bloque plegable con los proyectos propios.
+  // Bloque plegable con los proyectos propios (sincronizados desde GitHub).
   otrosTitulo: string;
   otrosDescripcion: string;
+  // Etiqueta bajo el enlace de Servicios cuando la prueba es un proyecto propio.
+  repoPropio: string;
   consultar: string;
   verDemo: string;
   codigo: string;
@@ -249,6 +251,14 @@ export interface CampoFicha {
   valor: string;
 }
 
+// Textos traducidos de un proyecto propio sincronizado desde GitHub. Son
+// opcionales: sin ellos, la fila usa el nombre y la descripción del repo.
+export interface RepoTraducido {
+  title?: string;
+  description?: string;
+  technicalNote?: string;
+}
+
 export interface Diccionario {
   nav: DiccionarioNav;
   a11y: DiccionarioA11y;
@@ -262,6 +272,8 @@ export interface Diccionario {
   footer: DiccionarioFooter;
   // Keyed por company (personal.ts mantiene company y los textos de respaldo).
   experiencias: Record<string, ExperienciaTraducida>;
-  // Keyed por id de proyecto (data/proyectos.ts mantiene tech/links/year).
+  // Keyed por id de proyecto (data/proyectos.ts mantiene stack, sitio y captura).
   proyectos: Record<string, ProyectoTraducido>;
+  // Keyed por nombre exacto del repositorio en GitHub.
+  repos: Record<string, RepoTraducido>;
 }

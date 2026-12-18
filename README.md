@@ -26,7 +26,7 @@ npm run lint    # ESLint
 
 - `src/data/personal.ts` — datos personales, skills y experiencia
 - `src/data/proyectos.ts` — datos técnicos de los proyectos; sus textos viven en `src/i18n/` (ES/EN)
-- `src/lib/github.ts` — métricas de repos públicos vía API de GitHub, en el servidor (caché de 1 hora)
+- `src/lib/github.ts` — sincroniza los proyectos propios desde GitHub: aparecen los repos públicos con el topic `portfolio` (caché de 1 hora, sin redesplegar)
 - `src/lib/email.ts` y `src/app/api/contacto/route.ts` — enlaces de WhatsApp y envío del formulario de contacto por correo (Resend)
 - `cv/` — fuente HTML de los CV en español e inglés; los PDF se publican en `public/documents/`
 

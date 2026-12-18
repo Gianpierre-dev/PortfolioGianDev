@@ -7,17 +7,51 @@ import { useIdioma } from '@/i18n/LanguageProvider';
 import { urlWhatsapp } from '@/lib/email';
 import { EASE_SITE } from '@/lib/motion';
 import { scrollToSection } from '@/lib/utils';
-import { idAnclaProyecto, proyectos } from '@/data/proyectos';
+import { idAnclaProyecto, idAnclaRepo, proyectos } from '@/data/proyectos';
+import type { RepoPortfolio } from '@/lib/github';
+import type { Diccionario } from '@/i18n/types';
+
+// Una prueba es un proyecto de cliente (por id) o un proyecto propio
+// sincronizado desde GitHub (por nombre de repo).
+type Prueba = { proyecto: number } | { repo: string };
 
 // Proyectos que prueban cada servicio, en el mismo orden. Planillas/RRHH cita
 // los dos sistemas (RRHH en producción, Planillas en desarrollo) para no
 // atribuirle a uno lo que hace el otro.
-const PRUEBAS_SERVICIO: readonly (readonly number[])[] = [[3, 1], [4], [2], [9]];
+const PRUEBAS_SERVICIO: readonly (readonly Prueba[])[] = [
+  [{ proyecto: 3 }, { proyecto: 1 }],
+  [{ repo: 'Sistema-de-automatizaciones-Sunat-' }],
+  [{ proyecto: 2 }],
+  [{ proyecto: 9 }],
+];
+
+interface PruebaResuelta {
+  ancla: string;
+  titulo: string;
+  etiqueta: string;
+}
+
+// Una prueba sin proyecto visible (un repo que dejó de tener el topic
+// "portfolio", por ejemplo) se omite en lugar de dejar un enlace roto.
+function resolverPrueba(prueba: Prueba, repos: RepoPortfolio[], t: Diccionario): PruebaResuelta | null {
+  if ('repo' in prueba) {
+    const repo = repos.find((r) => r.nombre === prueba.repo);
+    if (!repo) return null;
+    return {
+      ancla: idAnclaRepo(repo.nombre),
+      titulo: t.repos[repo.nombre]?.title ?? repo.titulo,
+      etiqueta: t.projects.repoPropio,
+    };
+  }
+  const proyecto = proyectos.find((p) => p.id === prueba.proyecto);
+  const titulo = t.proyectos[String(prueba.proyecto)]?.title;
+  if (!proyecto || !titulo) return null;
+  return { ancla: idAnclaProyecto(proyecto.id), titulo, etiqueta: t.projects.status[proyecto.status] };
+}
 
 // Lleva a la fila del proyecto, la resalta un momento y muestra en ella el
 // enlace "Volver a Servicios" (data-desde-servicios).
-function irAProyecto(id: number) {
-  const ancla = idAnclaProyecto(id);
+function irAProyecto(ancla: string) {
   scrollToSection(ancla);
   // Marca la entrada del historial: "Volver a Servicios" solo retrocede si sigue en ella.
   window.history.replaceState({ desdeServicios: true }, '');
@@ -38,7 +72,7 @@ const ITEM_VARIANTS = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_SITE } },
 };
 
-export default function Services() {
+export default function Services({ repos }: { repos: RepoPortfolio[] }) {
   const { t } = useIdioma();
 
   return (
@@ -71,10 +105,9 @@ export default function Services() {
           className="divide-y divide-gray-200 dark:divide-gray-800 border-y border-gray-200 dark:border-gray-800"
         >
           {t.servicios.items.map((servicio, index) => {
-            const pruebas = (PRUEBAS_SERVICIO[index] ?? []).flatMap((id) => {
-              const proyecto = proyectos.find((p) => p.id === id);
-              const titulo = t.proyectos[String(id)]?.title;
-              return proyecto && titulo ? [{ proyecto, titulo }] : [];
+            const pruebas = (PRUEBAS_SERVICIO[index] ?? []).flatMap((prueba) => {
+              const resuelta = resolverPrueba(prueba, repos, t);
+              return resuelta ? [resuelta] : [];
             });
             return (
               <motion.li
@@ -109,13 +142,13 @@ export default function Services() {
                       <dd>
                         {/* Cada enlace lleva a la fila del proyecto y la resalta */}
                         <ul>
-                          {pruebas.map(({ proyecto, titulo }) => (
-                            <li key={proyecto.id}>
+                          {pruebas.map(({ ancla, titulo, etiqueta }) => (
+                            <li key={ancla}>
                               <a
-                                href={`#${idAnclaProyecto(proyecto.id)}`}
+                                href={`#${ancla}`}
                                 onClick={(evento) => {
                                   evento.preventDefault();
-                                  irAProyecto(proyecto.id);
+                                  irAProyecto(ancla);
                                 }}
                                 className="inline-flex min-h-11 flex-col justify-center rounded-md py-1 font-semibold text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-4 dark:focus-visible:ring-offset-gray-900"
                               >
@@ -125,7 +158,7 @@ export default function Services() {
                                   <ArrowRight className="ml-1 inline h-4 w-4 align-[-3px]" aria-hidden="true" />
                                 </span>
                                 <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
-                                  {t.projects.status[proyecto.status]}
+                                  {etiqueta}
                                 </span>
                               </a>
                             </li>

@@ -136,6 +136,7 @@ export const en: Diccionario = {
     actualizado: 'Code updated',
     otrosTitulo: 'Personal projects',
     otrosDescripcion: 'Products and tools I build on my own, with public source code.',
+    repoPropio: 'Personal project, public code',
     consultar: 'Inquire',
     verDemo: 'Visit site',
     codigo: 'Code',
@@ -307,24 +308,6 @@ export const en: Diccionario = {
         { campo: 'Every night', valor: 'Expirations and AFP rates' },
       ],
     },
-    '4': {
-      title: 'SUNAT Automation',
-      description:
-        'Bulk-downloads electronic receipts (invoices, sales receipts and dispatch guides) from the SUNAT portal and classifies them automatically, with no manual work.',
-      technicalNote: 'Playwright scraping, UBL 2.1 XML parsing and a PySide6 desktop interface.',
-    },
-    '5': {
-      title: 'TeachGenius',
-      description:
-        'Educational platform: teachers create word searches about literary devices and students solve them from any device, against the clock.',
-      technicalNote: 'NestJS backend with Prisma and an Astro + React frontend.',
-    },
-    '6': {
-      title: 'Tonin',
-      description:
-        'My own product: motivational quotes based on your mood, with ambient music, a swipe experience and an admin panel.',
-      technicalNote: 'React frontend with Zustand; Java 21 + Spring Boot API with JWT and Wasabi S3 storage.',
-    },
     '9': {
       title: 'Valentino Benites — online store',
       description:
@@ -348,6 +331,26 @@ export const en: Diccionario = {
       description:
         'Marketing site for an electronic invoicing system aimed at small businesses: presents benefits, solutions and plans, and drives visitors to request a demo.',
       technicalNote: 'Interfaces built with AlpineJS and Tailwind CSS, plus SEO.',
+    },
+  },
+  repos: {
+    'Sistema-de-automatizaciones-Sunat-': {
+      title: 'SUNAT Automation',
+      description:
+        'Bulk-downloads electronic receipts (invoices, sales receipts and dispatch guides) from the SUNAT portal and classifies them automatically, with no manual work.',
+      technicalNote: 'Playwright scraping, UBL 2.1 XML parsing and a PySide6 desktop interface.',
+    },
+    TeachGenius_Frontend: {
+      title: 'TeachGenius',
+      description:
+        'Educational platform: teachers create word searches about literary devices and students solve them from any device, against the clock.',
+      technicalNote: 'NestJS backend with Prisma and an Astro + React frontend.',
+    },
+    'Tonin-Web': {
+      title: 'Tonin',
+      description:
+        'My own product: motivational quotes based on your mood, with ambient music, a swipe experience and an admin panel.',
+      technicalNote: 'React frontend with Zustand; Java 21 + Spring Boot API with JWT and Wasabi S3 storage.',
     },
   },
 };
